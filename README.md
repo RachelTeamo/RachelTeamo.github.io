@@ -1,2 +1,3 @@
-# Homepage
-The style of this website is borrowed from: https://yuexin.netlify.app/. Last updated: Mar, 2026.
+# Tianyi Zheng
+
+[Academic homepage](https://rachelteamo.github.io/)

@@ -1,0 +1,228 @@
+(() => {
+  const home = document.getElementById('journal-home');
+  const find = selector => home.querySelector(selector);
+  const all = selector => Array.from(home.querySelectorAll(selector));
+
+  // Keep the paper markup editable. Only the displayed numbers depend on the view.
+  const groups = [];
+  for (const node of find('.pub-list').children) {
+    if (node.matches('h3')) {
+      groups.push({ heading: node, papers: [] });
+      continue;
+    }
+    if (!node.matches('.pub')) continue;
+
+    const title = node.querySelector('.title');
+    const place = node.querySelector('.place');
+    const paper = node.querySelector('.tag');
+    let labels = node.querySelector('.pub-card-labels');
+    if (!labels) {
+      labels = document.createElement('div');
+      labels.className = 'pub-card-labels';
+      const venue = document.createElement('span');
+      venue.className = 'pub-venue-badge';
+      venue.textContent = place.textContent.trim();
+      labels.append(venue);
+    }
+
+    const prefix = title.textContent.match(/^\[([CJP])\d+\]\s*/);
+    const number = document.createElement('span');
+    labels.prepend(number);
+    title.before(labels);
+    if (prefix) title.textContent = title.textContent.slice(prefix[0].length);
+    if (paper && paper.getAttribute('href') !== '#') {
+      const link = paper.cloneNode(false);
+      link.className = 'paper-title';
+      link.textContent = title.textContent;
+      title.replaceChildren(link);
+    }
+
+    const venueDetails = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'Venue';
+    place.before(venueDetails);
+    venueDetails.append(summary, place);
+    groups.at(-1).papers.push({ node, number, prefix: prefix?.[1] });
+  }
+
+  const filters = all('[data-view]');
+  function showPapers(view) {
+    for (const button of filters) {
+      button.setAttribute('aria-pressed', button.dataset.view === view);
+    }
+    for (const { heading, papers } of groups) {
+      const visible = papers.filter(({ node }) => {
+        node.hidden = view === 'selected' && node.dataset.selected !== 'true';
+        return !node.hidden;
+      });
+      heading.hidden = visible.length === 0;
+      visible.forEach(({ number, prefix }, index) => {
+        if (prefix) number.textContent = '[' + prefix + (visible.length - index) + ']';
+      });
+    }
+  }
+  for (const button of filters) {
+    button.addEventListener('click', () => showPapers(button.dataset.view));
+  }
+  showPapers('selected');
+  find('.pub-toggle-group').hidden = false;
+
+  // Exclude announcements deliberately hidden in the HTML from both news views.
+  const olderNews = all('.news-item:not([hidden])').slice(2);
+  function disclosure(id, onChange) {
+    const button = find('[aria-controls="' + id + '"]');
+    const initialLabel = button.textContent;
+    function setOpen(open) {
+      button.setAttribute('aria-expanded', open);
+      button.textContent = open ? 'Show less' : initialLabel;
+      onChange(open);
+    }
+    setOpen(button.getAttribute('aria-expanded') === 'true');
+    button.hidden = false;
+    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  }
+  disclosure('bio-history', open => { find('#bio-history').hidden = !open; });
+  if (olderNews.length) {
+    disclosure('news-feed', open => {
+      for (const item of olderNews) item.hidden = !open;
+      find('#news-feed').classList.toggle('expanded', open);
+    });
+  }
+
+  // Both triggers open the same list next to the text that was clicked.
+  const emails = find('#email-list');
+  const triggers = all('[aria-controls="email-list"]');
+  const copyStatus = find('.copy-status');
+  const copyControl = find('#copy-control').content.firstElementChild;
+  let feedbackTimer;
+
+  function clearFeedback() {
+    clearTimeout(feedbackTimer);
+    emails.querySelector('.copied')?.classList.remove('copied');
+    copyStatus.replaceChildren();
+  }
+
+  async function copyAddress(button, address) {
+    clearFeedback();
+    try {
+      await navigator.clipboard.writeText(address);
+    } catch {
+      // If clipboard access is blocked, offer the real address for manual copy.
+      const field = document.createElement('input');
+      field.readOnly = true;
+      field.value = address;
+      field.setAttribute('aria-label', 'Email address to copy');
+      copyStatus.append('Copy the selected address manually.', field);
+      field.focus({ preventScroll: true });
+      field.select();
+      field.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    clearFeedback();
+    button.classList.add('copied');
+    copyStatus.textContent = 'Copied!';
+    feedbackTimer = setTimeout(clearFeedback, 1800);
+  }
+
+  // Keep readable AT labels in the page. Only assemble an address on user action.
+  for (const label of all('.email-address')) {
+    const address = () => label.textContent.trim().replace(' AT ', '@');
+    label.addEventListener('click', () => { window.location.href = 'mailto:' + address(); });
+    if (!emails.contains(label)) continue;
+    const button = copyControl.cloneNode(true);
+    button.setAttribute('aria-label', 'Copy ' + label.textContent);
+    button.title = 'Copy email address';
+    button.addEventListener('click', () => copyAddress(button, address()));
+    label.after(button);
+  }
+
+  let emailOwner;
+  function showEmails(owner) {
+    clearFeedback();
+    emailOwner = owner;
+    emails.hidden = !owner;
+    if (owner) {
+      owner.parentElement.after(emails);
+      emails.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+    for (const trigger of triggers) trigger.setAttribute('aria-expanded', trigger === owner);
+  }
+  showEmails(null);
+  for (const trigger of triggers) {
+    trigger.hidden = false;
+    trigger.addEventListener('click', () => showEmails(emailOwner === trigger ? null : trigger));
+  }
+
+  const theme = find('#theme-toggle');
+  function setTheme(value) {
+    document.documentElement.dataset.theme = value;
+    theme.setAttribute('aria-pressed', value === 'dark');
+  }
+  let savedTheme;
+  try { savedTheme = localStorage.getItem('site-theme'); } catch {}
+  setTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  theme.hidden = false;
+  theme.addEventListener('click', () => {
+    const next = theme.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark';
+    setTheme(next);
+    try { localStorage.setItem('site-theme', next); } catch {}
+  });
+
+  const menu = find('#menu-toggle');
+  const nav = find('#site-nav');
+  const links = all('#site-nav a');
+  const header = find('.masthead');
+  const profile = find('.profile');
+  const scroller = document.scrollingElement;
+  const sections = links.map(link => find(link.hash));
+  function setMenu(open) {
+    nav.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', open);
+  }
+  menu.hidden = false;
+  home.classList.add('enhanced');
+  menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target)) setMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (nav.classList.contains('open')) {
+      setMenu(false);
+      menu.focus();
+    } else if (emailOwner) {
+      emailOwner.focus();
+      showEmails(null);
+    }
+  });
+
+  function highlightSection() {
+    const start = header.getBoundingClientRect().bottom + 32;
+    let active = 0;
+    sections.forEach((section, index) => {
+      if (section.getBoundingClientRect().top <= start) active = index;
+    });
+    if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) {
+      // On tall screens the last two links can lead to the same scroll position.
+      const target = sections.findIndex(section =>
+        section.matches(':target') && section.getBoundingClientRect().top >= header.offsetHeight
+      );
+      active = target === -1 ? links.length - 1 : target;
+    }
+    if (links[active].hasAttribute('aria-current')) return;
+    links.forEach(link => link.removeAttribute('aria-current'));
+    links[active].setAttribute('aria-current', 'location');
+  }
+  // On short screens allow the entire profile to scroll into view before pinning it.
+  function sizeProfile() {
+    const top = Math.min(header.offsetHeight + 20, scroller.clientHeight - profile.offsetHeight - 16);
+    profile.style.setProperty('--profile-top', top + 'px');
+    highlightSection();
+  }
+  const observer = new ResizeObserver(sizeProfile);
+  for (const el of [profile, header, find('main')]) observer.observe(el);
+  window.addEventListener('resize', sizeProfile);
+  window.addEventListener('hashchange', highlightSection);
+  window.addEventListener('scroll', highlightSection, { passive: true });
+  sizeProfile();
+})();
