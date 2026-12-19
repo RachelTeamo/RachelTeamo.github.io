@@ -343,6 +343,18 @@ summary::-webkit-details-marker { display: none; }
 .news-date { text-transform: uppercase; }
 .enhanced #news-feed:not(.expanded) .news-date span { display: none; }
 .news-date span { display: block; color: var(--muted); }
+.news-new {
+  display: inline-block;
+  margin-right: 7px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--paper);
+  font: 600 10px/1.45 var(--sans);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
 
 /* Publication entries keep the same HTML structure as the archive. */
 .pub-toggle-group { display: flex; gap: 17px; font: 450 13px/1.5 var(--sans); }

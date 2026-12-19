@@ -67,6 +67,22 @@
   showPapers('selected');
   find('.pub-toggle-group').hidden = false;
 
+  // Mark news from this month and last month with a "New" badge. It goes away on its own.
+  const today = new Date();
+  const thisMonth = today.getFullYear() * 12 + today.getMonth();
+  for (const date of all('.news-date')) {
+    const match = date.firstChild?.textContent.trim().match(/^([A-Za-z]{3})[a-z]*\.?\s+(\d{4})$/);
+    if (!match) continue;
+    const month = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(match[1].toLowerCase());
+    if (month < 0 || month % 3) continue;
+    const age = thisMonth - (Number(match[2]) * 12 + month / 3);
+    if (age < 0 || age > 1) continue;
+    const badge = document.createElement('span');
+    badge.className = 'news-new';
+    badge.textContent = 'New';
+    date.nextElementSibling?.prepend(badge);
+  }
+
   // Exclude announcements deliberately hidden in the HTML from both news views.
   const olderNews = all('.news-item:not([hidden])').slice(2);
   function disclosure(id, onChange) {
