@@ -21,7 +21,7 @@
   --muted: #c8bba9;
   --rule: #584f44;
   --accent: #ffa18a;
-  --logo-bg: #fcf9f2;
+  --logo-bg: #d9d0c2;
   color-scheme: dark;
 }
 
@@ -57,7 +57,7 @@ li + li { margin-top: 5px; }
 }
 .sheet { padding-inline: 4.2%; }
 h1, h2 { color: var(--ink); font-weight: 400; letter-spacing: -.041em; }
-h2 { font-size: clamp(26px, 3.28vw, 37px); line-height: 1.16; }
+h2 { font-size: clamp(22px, 3vw - 2px, 32px); line-height: 1.16; }
 main > section h2 {
   display: flex;
   align-items: center;
@@ -92,7 +92,7 @@ main {
   padding-left: 5%;
 }
 main > section { scroll-margin-top: 78px; }
-main > section + section {
+main > section ~ section {
   margin-top: 1.4em;
   padding-top: .94em;
   border-top: 1px solid var(--ink);
@@ -156,6 +156,7 @@ main > section + section {
   text-align: center;
   font: 400 clamp(12px, 1.23vw, 14px)/1.5 var(--sans);
 }
+.profile-scroll { overflow-y: auto; scrollbar-width: thin; }
 .portrait {
   width: clamp(108px, 14.1vw, 162px);
   aspect-ratio: 1;
@@ -182,7 +183,27 @@ h1 em { color: var(--accent); }
   gap: 14px;
   margin-top: 13px;
 }
-.affiliation-logos img, .org-logos img { background: var(--logo-bg); border-radius: 2px; }
+.affiliation-logos img, .org-logos img { mix-blend-mode: multiply; }
+:root[data-theme="dark"] .affiliation-logos a {
+  background: var(--logo-bg);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+/* Dark mode: each logo gets its own small tile that hugs it. White under a logo
+   with a baked-in white background, then dimmed as one, so no edge shows. */
+:root[data-theme="dark"] .org-logos { gap: 7px; }
+:root[data-theme="dark"] .org-logos img {
+  box-sizing: content-box;
+  width: auto;
+  max-width: calc(100% - 12px);
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: #fff;
+  mix-blend-mode: normal;
+  filter: brightness(.85);
+}
+:root[data-theme="dark"] .org-logos a:hover { outline: none; }
+:root[data-theme="dark"] .org-logos a:hover img { filter: brightness(.95); }
 .affiliation-logos a { width: min(39%, 69px); }
 .affiliation-logos a + a { width: min(42%, 76px); }
 .org-logos a { width: 100%; }
@@ -284,17 +305,25 @@ address { font-style: normal; color: var(--muted); max-width: 17.5em; margin-inl
   .copy-email { min-height: 42px; width: 40px; }
 }
 .disclosure { font: 450 12.5px/1.5 var(--sans); }
-.disclosure::after {
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+.disclosure::after, summary::after {
   content: "";
   display: inline-block;
   width: 5px;
   height: 5px;
-  margin: 0 2px 3px 8px;
+  margin: 0 2px 0 8px;
+  vertical-align: middle;
   border: solid currentColor;
   border-width: 0 1px 1px 0;
+  translate: 0 -3px;
   transform: rotate(45deg);
+  transition: transform .25s ease, translate .25s ease;
 }
-.disclosure[aria-expanded="true"]::after { transform: rotate(225deg); margin-bottom: 0; }
+.disclosure[aria-expanded="true"]::after, details[open] > summary::after {
+  translate: 0 1px;
+  transform: rotate(225deg);
+}
 #bio > .disclosure { margin-top: 9px; }
 #news { border-color: var(--rule); }
 .news-item {
@@ -362,13 +391,21 @@ address { font-style: normal; color: var(--muted); max-width: 17.5em; margin-inl
 .pub-left { grid-column: 2; grid-row: 1; }
 .pub-right { grid-column: 1; grid-row: 1; }
 .intro-img {
-  background: white;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
   width: 100%;
-  aspect-ratio: 1.67;
+  aspect-ratio: 2;
   object-fit: contain;
   margin-top: 2px;
+  padding: 7px;
+  background: #fff;
+  border-radius: 8px;
+  outline: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+  outline-offset: -1px;
+  box-shadow: 0 1px 2px #3128190d, 0 4px 12px -6px #31281926;
+  transition: transform .3s ease, box-shadow .3s ease, filter .25s;
+}
+.pub:hover .intro-img {
+  transform: translateY(-3px);
+  box-shadow: 0 2px 4px #31281912, 0 14px 28px -12px #3128194d;
 }
 .pub-card-labels {
   display: flex;
@@ -408,14 +445,13 @@ address { font-style: normal; color: var(--muted); max-width: 17.5em; margin-inl
 .pub-bottom { display: flex; align-items: baseline; gap: 14px; margin-top: 7px; }
 .tags { flex: none; font-size: 0; }
 .tags .tag { font-size: 12.5px; font-weight: 500; }
-summary::marker { font-size: .8em; }
 .place { display: block; margin-top: 5px; }
 .legend { font-size: 11.5px; margin-top: 5px; }
 
 /* Education, experience, honors, and service */
 .record {
   display: grid;
-  grid-template-columns: 64px 1fr auto;
+  grid-template-columns: 72px 1fr auto;
   gap: 7px 13px;
   padding-block: 16px;
   border-bottom: 1px solid var(--rule);
@@ -426,9 +462,13 @@ summary::marker { font-size: .8em; }
 .org-logos { display: grid; justify-items: center; align-content: start; gap: 5px; }
 .org-logos img { width: 100%; height: 22px; object-fit: contain; }
 .school .org-logos img { height: 44px; }
+/* Other logos: main.js sets each height from its shape, so they look the same size. */
+.record:not(.school) .org-logos img { width: auto; max-width: 100%; }
 .record ul { grid-column: 2 / -1; color: var(--muted); }
 #education h2, #timeline h2, #academicservices h2, #awards h2 { margin-bottom: 10px; }
 #academicservices details { border-bottom: 1px solid var(--rule); padding-block: 13px; }
+#academicservices summary { display: flex; justify-content: space-between; align-items: center; }
+#academicservices summary::after { width: 7px; height: 7px; margin-right: 6px; color: var(--muted); }
 #academicservices ul { margin-top: 10px; font: 400 13px/1.55 var(--sans); color: var(--muted); }
 .visitors { width: min(100%, 280px); margin: 24px auto; }
 footer {
@@ -456,7 +496,7 @@ footer {
   .interests li + li::before { margin-inline: .3em; }
   .news-item { grid-template-columns: 65px 1fr; font-size: .93em; }
   .news-date { font-size: 11px; }
-  .record { grid-template-columns: 46px 1fr; }
+  .record { grid-template-columns: 52px 1fr; }
   .dates { grid-column: 2; }
   .title { font-size: 1.15em; }
 }
@@ -504,7 +544,7 @@ footer {
   .interests ul { font-size: 14px; }
   main { border: 0; padding: 0; }
   main > section { scroll-margin-top: 65px; }
-  h2 { font-size: 25px; }
+  h2 { font-size: 21px; }
   .pub-toggle-group { gap: 13px; font-size: 12px; }
 }
 
@@ -525,15 +565,26 @@ footer {
   .pub-card-labels { gap: 3px 6px; font-size: 11px; }
   .pub-venue-badge { font-size: 11.5px; }
   .title { font-size: 1.13em; }
-  .record { grid-template-columns: 38px 1fr; gap: 7px 10px; }
+  .record { grid-template-columns: 54px 1fr; gap: 7px 10px; }
+  :root[data-theme="dark"] .org-logos img { padding: 2px 3px; max-width: calc(100% - 6px); }
+  .intro-img { padding: 4px; border-radius: 6px; }
 }
 
 @media (max-width: 355px) {
   .masthead { gap: 6px; }
   .role { font-size: 14px; }
-  h2 { font-size: 23px; }
+  h2 { font-size: 20px; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .pub:hover .intro-img { transform: none; }
+}
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+  details[open] > :not(summary) { animation: reveal .25s ease; }
 }
+@keyframes reveal { from { opacity: 0; transform: translateY(-4px); } }
+
+/* Dark mode: dim the white paper thumbnails, full brightness on hover. */
+:root[data-theme="dark"] .intro-img { filter: brightness(.8); outline: 0; box-shadow: 0 6px 16px -8px #000a; }
+:root[data-theme="dark"] .pub:hover .intro-img { filter: none; }

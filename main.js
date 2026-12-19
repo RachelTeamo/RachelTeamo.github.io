@@ -213,12 +213,49 @@
     links.forEach(link => link.removeAttribute('aria-current'));
     links[active].setAttribute('aria-current', 'location');
   }
-  // On short screens allow the entire profile to scroll into view before pinning it.
+  // On short screens shrink the portrait so the whole profile fits under the header.
+  // Only if it still does not fit, let the profile scroll into view before pinning it.
+  const portrait = find('.portrait');
+  const stacked = matchMedia('(max-width: 720px)');
   function sizeProfile() {
-    const top = Math.min(header.offsetHeight + 20, scroller.clientHeight - profile.offsetHeight - 16);
+    const pinned = header.offsetHeight + 20;
+    portrait.style.width = profile.style.maxHeight = '';
+    profile.classList.remove('profile-scroll');
+    if (!stacked.matches) {
+      const room = scroller.clientHeight - pinned - 16;
+      const over = profile.offsetHeight - room;
+      if (over > 0) portrait.style.width = Math.max(72, portrait.offsetWidth - over) + 'px';
+      // Very short window: keep the portrait pinned and let the rest of the column scroll.
+      if (profile.offsetHeight > room) {
+        profile.style.maxHeight = room + 'px';
+        profile.classList.add('profile-scroll');
+      }
+    }
+    const top = Math.min(pinned, scroller.clientHeight - profile.offsetHeight - 16);
     profile.style.setProperty('--profile-top', top + 'px');
     highlightSection();
   }
+  // Give each logo in a record about the same visual weight, whatever its shape:
+  // wide wordmarks get shorter, square marks taller, and none overflows its tile.
+  const logos = all('.record:not(.school) .org-logos img');
+  const narrow = matchMedia('(max-width: 480px)');
+  function sizeLogo(img) {
+    if (!img.naturalWidth) return;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    const column = img.closest('.org-logos').clientWidth;
+    const tile = narrow.matches ? 6 : 12;  // the dark-mode tile padding, both sides
+    // The column is a little wider than the others need, so very wide wordmarks
+    // (such as Tencent) can grow while the rest keep their size.
+    const base = column * 0.89;
+    const height = Math.min(base * 0.47 / Math.sqrt(ratio), (column - tile) / ratio, base * 0.3);
+    img.style.height = height.toFixed(1) + 'px';
+  }
+  for (const img of logos) {
+    if (img.complete) sizeLogo(img);
+    else img.addEventListener('load', () => sizeLogo(img));
+  }
+  window.addEventListener('resize', () => logos.forEach(sizeLogo));
+
   const observer = new ResizeObserver(sizeProfile);
   for (const el of [profile, header, find('main')]) observer.observe(el);
   window.addEventListener('resize', sizeProfile);
