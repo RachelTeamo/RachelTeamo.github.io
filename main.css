@@ -188,15 +188,23 @@ address { font-style: normal; color: var(--muted); max-width: 17.5em; margin-inl
 .location-pin { color: var(--accent); vertical-align: -.2em; margin-right: 4px; }
 .social-links {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: max-content max-content;
   justify-content: center;
-  gap: 8px clamp(14px, 2.2vw, 28px);
+  gap: 8px clamp(12px, 1.8vw, 24px);
   margin-top: 13px;
   font-weight: 450;
 }
-.social-links > :nth-child(odd) { justify-self: start; }
-.social-links > :nth-child(even) { justify-self: end; }
-.social-links a::after, .tags .tag::after { content: " ↗"; font-size: .94em; }
+.social-links > * {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 5px;
+  white-space: nowrap;
+}
+.social-links svg { width: 15px; height: 15px; fill: currentColor; }
+.social-links .disclosure { font: inherit; }
+.social-links .disclosure::after { margin-left: 2px; }
+.tags .tag::after { content: " ↗"; font-size: .94em; }
 .interests { margin-top: 18px; }
 .interests h2, .pub-list h3 { display: flex; align-items: center; gap: 10px; }
 .interests h2::before, .interests h2::after, .pub-list h3::after {
@@ -475,8 +483,7 @@ footer {
   .degrees, .contact, .interests { grid-column: 1 / -1; text-align: center; }
   .degrees { margin: 0; }
   .contact { padding-top: 11px; }
-  .social-links { display: flex; gap: 7px 16px; flex-wrap: wrap; margin-top: 9px; }
-  .social-links a::after { content: none; }
+  .social-links { gap: 9px 24px; margin-top: 11px; }
   .interests { margin: 0; }
   .interests ul { font-size: 14px; }
   main { border: 0; padding: 0; }
@@ -488,6 +495,7 @@ footer {
 @media (min-width: 421px) and (max-width: 720px) {
   .degrees { grid-template-columns: 1fr 1fr; }
   address { max-width: none; }
+  .social-links { display: flex; flex-wrap: wrap; column-gap: 14px; }
 }
 
 @media (max-width: 480px) {
@@ -506,7 +514,6 @@ footer {
 
 @media (max-width: 355px) {
   .masthead { gap: 6px; }
-  .social-links { column-gap: 10px; }
   .role { font-size: 14px; }
   h2 { font-size: 23px; }
 }
