@@ -58,6 +58,22 @@ li + li { margin-top: 5px; }
 .sheet { padding-inline: 4.2%; }
 h1, h2 { color: var(--ink); font-weight: 400; letter-spacing: -.041em; }
 h2 { font-size: clamp(26px, 3.28vw, 37px); line-height: 1.16; }
+main > section h2 {
+  display: flex;
+  align-items: center;
+  gap: .3em;
+}
+main > section h2 svg {
+  flex: none;
+  width: .74em;
+  height: .74em;
+  color: var(--accent);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .interests h2 {
   color: var(--muted);
   font: 550 11px/1.4 var(--sans);
