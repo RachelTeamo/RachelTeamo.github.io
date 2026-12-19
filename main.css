@@ -58,7 +58,7 @@ li + li { margin-top: 5px; }
 .sheet { padding-inline: 4.2%; }
 h1, h2 { color: var(--ink); font-weight: 400; letter-spacing: -.041em; }
 h2 { font-size: clamp(26px, 3.28vw, 37px); line-height: 1.16; }
-h3, .interests h2 {
+.interests h2 {
   color: var(--muted);
   font: 550 11px/1.4 var(--sans);
   letter-spacing: .12em;
@@ -295,7 +295,38 @@ address { font-style: normal; color: var(--muted); max-width: 17.5em; margin-inl
 .pub-toggle-group { display: flex; gap: 17px; font: 450 13px/1.5 var(--sans); }
 .pub-toggle-group button { color: var(--muted); padding: 3px 0; border-bottom: 1px solid transparent; }
 .pub-toggle-group [aria-pressed="true"] { color: var(--accent); border-color: currentColor; font-weight: 550; }
-.pub-list h3 { margin-top: 15px; }
+.pub-list h3 {
+  margin-top: 22px;
+  color: var(--muted);
+  font: 600 clamp(19px, 2.05vw, 23px)/1.25 var(--serif);
+  letter-spacing: -.02em;
+}
+.pub-list h3::before {
+  content: "";
+  width: .94em;
+  height: .94em;
+  background: currentColor;
+  -webkit-mask: var(--symbol) center / contain no-repeat;
+  mask: var(--symbol) center / contain no-repeat;
+}
+.pub-list h3::after {
+  margin-left: 4px;
+  background: currentColor;
+  opacity: .35;
+}
+/* Keep the archive's plain h3 headings as insertion points for new papers. */
+.pub-list h3:nth-of-type(1) { /* Conference */
+  margin-top: 18px;
+  color: var(--accent);
+  --symbol: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='5' r='3'/><path d='M5 13v-1c0-2 3-4 7-4s7 2 7 4v1M2 13h20l-2 4H4zM7 17v5h10v-5'/></svg>");
+}
+.pub-list h3:nth-of-type(2) { /* Journal */
+  color: var(--ink);
+  --symbol: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'><path d='M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4Q17 3 12 6v15'/></svg>");
+}
+.pub-list h3:nth-of-type(3) { /* Preprint */
+  --symbol: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h4'/></svg>");
+}
 .pub {
   display: grid;
   grid-template-columns: minmax(0,1fr) 25%;
