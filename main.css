@@ -57,7 +57,7 @@ li + li { margin-top: 5px; }
 }
 .sheet { padding-inline: 4.2%; }
 h1, h2 { color: var(--ink); font-weight: 400; letter-spacing: -.041em; }
-h2 { font-size: clamp(22px, 3vw - 2px, 32px); line-height: 1.16; }
+h2 { font-size: clamp(20px, 2.5vw, 27px); line-height: 1.16; }
 main > section h2 {
   display: flex;
   align-items: center;
@@ -202,12 +202,11 @@ h1 em { color: var(--accent); }
   mix-blend-mode: normal;
   filter: brightness(.85);
 }
-:root[data-theme="dark"] .org-logos a:hover { outline: none; }
 :root[data-theme="dark"] .org-logos a:hover img { filter: brightness(.95); }
 .affiliation-logos a { width: min(39%, 69px); }
 .affiliation-logos a + a { width: min(42%, 76px); }
-.org-logos a { width: 100%; }
-.affiliation-logos a:hover, .org-logos a:hover { outline: 1px solid var(--rule); outline-offset: 3px; }
+.org-logos a { width: 100%; display: grid; justify-items: center; }
+.affiliation-logos a:hover, .org-logos a:hover img { outline: 1px solid var(--rule); outline-offset: 3px; }
 .degrees { display: grid; gap: 8px; margin-block: 12px; }
 .degree { font-weight: 500; line-height: 1.4; }
 .degree a { display: block; font-weight: 400; }
@@ -458,7 +457,7 @@ summary::-webkit-details-marker { display: none; }
 .tags { flex: none; font-size: 0; }
 .tags .tag { font-size: 12.5px; font-weight: 500; }
 .place { display: block; margin-top: 5px; }
-.legend { font-size: 11.5px; margin-top: 5px; }
+.legend { font-size: 11.5px; margin-top: 2px; }
 
 /* Education, experience, honors, and service */
 .record {
@@ -474,6 +473,8 @@ summary::-webkit-details-marker { display: none; }
 .org-logos { display: grid; justify-items: center; align-content: start; gap: 5px; }
 .org-logos img { width: 100%; height: 22px; object-fit: contain; }
 .school .org-logos img { height: 44px; }
+/* Honors: center each logo on the first line of its title. */
+#awards .org-logos { height: 23px; align-content: center; }
 /* Other logos: main.js sets each height from its shape, so they look the same size. */
 .record:not(.school) .org-logos img { width: auto; max-width: 100%; }
 .record ul { grid-column: 2 / -1; color: var(--muted); }
@@ -556,7 +557,7 @@ footer {
   .interests ul { font-size: 14px; }
   main { border: 0; padding: 0; }
   main > section { scroll-margin-top: 65px; }
-  h2 { font-size: 21px; }
+  h2 { font-size: 19px; }
   .pub-toggle-group { gap: 13px; font-size: 12px; }
 }
 
@@ -585,7 +586,7 @@ footer {
 @media (max-width: 355px) {
   .masthead { gap: 6px; }
   .role { font-size: 14px; }
-  h2 { font-size: 20px; }
+  h2 { font-size: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

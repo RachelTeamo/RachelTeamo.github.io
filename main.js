@@ -264,7 +264,8 @@
     // (such as Tencent) can grow while the rest keep their size.
     const base = column * 0.89;
     const height = Math.min(base * 0.47 / Math.sqrt(ratio), (column - tile) / ratio, base * 0.3);
-    img.style.height = height.toFixed(1) + 'px';
+    // data-logo-scale on an <img> fine-tunes one logo by hand.
+    img.style.height = (height * (Number(img.dataset.logoScale) || 1)).toFixed(1) + 'px';
   }
   for (const img of logos) {
     if (img.complete) sizeLogo(img);
