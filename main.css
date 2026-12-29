@@ -202,6 +202,9 @@ h1 em { color: var(--accent); }
    a little stronger, the university a little lighter. */
 .affiliation > a { display: block; color: var(--copy); text-wrap: balance; }
 .affiliation > a:hover { color: var(--accent); }
+/* The university in the same red as the lab, a touch larger. */
+.affiliation > a:last-of-type { color: var(--accent); font-size: 1.06em; line-height: 1.35; }
+.affiliation > a:last-of-type:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* A small "@" between lab and university, with a short line on each side.
    It is its own element, so hovering the university leaves it alone. */
 .affiliation-at {
@@ -250,10 +253,40 @@ h1 em { color: var(--accent); }
 .affiliation-logos a + a { width: min(42%, 76px); }
 .org-logos a { width: 100%; display: grid; justify-items: center; }
 .affiliation-logos a:hover, .org-logos a:hover img { outline: 1px solid var(--rule); outline-offset: 3px; }
-.degrees { display: grid; gap: 8px; margin-block: 12px; }
-.degree { font-weight: 500; line-height: 1.4; }
-.degree { text-wrap: balance; }
+/* Degrees as a small timeline: the degree on the left, a dot on a thin
+   line, the school on the right, so the three rows line up. */
+.degrees {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  column-gap: 12px;
+  row-gap: 8px;
+  margin-block: 13px;
+  text-align: left;
+}
+.degree { display: contents; line-height: 1.4; }
+.degree > span:first-child { justify-self: end; color: var(--muted); font-weight: 500; }
+.degree-school { position: relative; justify-self: start; padding-left: 15px; text-align: left; color: var(--muted); }
 .degree a { font-weight: 400; }
+.degree-school::before {
+  content: "";
+  position: absolute;
+  left: 0; top: .55em;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid var(--accent);
+  box-sizing: border-box;
+  z-index: 1;
+}
+.degree:first-child .degree-school::before { background: var(--accent); }
+.degree:not(:last-child) .degree-school::after {
+  content: "";
+  position: absolute;
+  left: 3px; top: calc(.55em + 7px);
+  height: calc(100% + 8px - 7px);
+  border-left: 1px solid color-mix(in srgb, var(--accent) 35%, var(--rule));
+}
 .contact { border-top: 1px solid var(--rule); padding-top: 12px; }
 address { font-style: normal; color: var(--muted); max-width: 17.5em; margin-inline: auto; }
 .map { max-width: 17.5em; margin: 6px auto 0; text-align: right; }
@@ -528,7 +561,7 @@ summary::-webkit-details-marker { display: none; }
 /* Keep the archive's plain h3 headings as insertion points for new papers. */
 .pub-list h3:nth-of-type(1) { /* Conference */
   margin-top: 18px;
-  color: var(--accent);
+  color: var(--ink);
   --symbol: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='5' r='3'/><path d='M5 13v-1c0-2 3-4 7-4s7 2 7 4v1M2 13h20l-2 4H4zM7 17v5h10v-5'/></svg>");
 }
 .pub-list h3:nth-of-type(2) { /* Journal */
@@ -645,6 +678,33 @@ summary::-webkit-details-marker { display: none; }
 }
 .record strong, #academicservices summary { font: 500 17px/1.35 var(--serif); color: var(--ink); }
 .record-info p { margin-top: 4px; }
+/* Experience is split into Work and Internship with headings set like
+   Conference / Journal in Publications: icon, serif title, a line after. */
+.exp-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 24px 0 4px;
+  color: var(--ink);
+  font: 600 clamp(19px, 2.05vw, 23px)/1.25 var(--serif);
+  letter-spacing: -.02em;
+}
+.section-heading + .exp-group { margin-top: 18px; }
+.exp-group::before {
+  content: "";
+  width: .94em;
+  height: .94em;
+  background: currentColor;
+  -webkit-mask: var(--symbol) center / contain no-repeat;
+          mask: var(--symbol) center / contain no-repeat;
+  /* a building: work */
+  --symbol: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 21V5l8-3v19M12 8l8 3v10M2 21h20M7 8h2m-2 4h2m-2 4h2m6-1h2m-2 3h2'/></svg>");
+}
+.exp-intern::before {
+  /* a lanyard badge: internship */
+  --symbol: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='5' y='7' width='14' height='15' rx='2'/><path d='M10 7V3h4v4'/><circle cx='12' cy='13' r='2.2'/><path d='M8.5 19c.6-1.6 1.9-2.4 3.5-2.4s2.9.8 3.5 2.4'/></svg>");
+}
+.exp-group::after { content: ""; flex: 1; height: 1px; margin-left: 4px; background: currentColor; opacity: .35; }
 .org-logos { display: grid; justify-items: center; align-content: start; gap: 5px; }
 .org-logos img { width: 100%; height: 22px; object-fit: contain; }
 .school .org-logos img { height: 44px; }
@@ -744,7 +804,7 @@ footer {
 }
 
 @media (min-width: 421px) and (max-width: 720px) {
-  .degrees { grid-template-columns: 1fr 1fr; }
+
   address { max-width: none; }
   .social-links { display: flex; flex-wrap: wrap; column-gap: 14px; }
 }

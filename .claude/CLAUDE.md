@@ -51,7 +51,7 @@
 ### 5. data-selected 属性
 
 - `data-selected="true"`：在 Selected 视图中显示
-- `data-selected="false"`：仅在 Full 视图中显示
+- `data-selected="false"`：仅在 All 视图中显示
 - 默认新论文设为 `false`，需要时再改为 `true`
 
 ### 6. 页面底部更新时间

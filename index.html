@@ -22,8 +22,8 @@
   <meta name="twitter:image" content="https://rachelteamo.github.io/images/logo/img_logo.png">
   <link rel="icon" href="images/logo/img_logo.png">
   <link rel="apple-touch-icon" href="images/logo/img_logo.png">
-  <link rel="stylesheet" href="main.css?v=6ca336f6c3">
-  <script src="main.js?v=0af27ea952" defer></script>
+  <link rel="stylesheet" href="main.css?v=dd761f958a">
+  <script src="main.js?v=a9ea20bf7c" defer></script>
 </head>
 <body>
 <div id="journal-home">
@@ -33,7 +33,7 @@
       <nav id="site-nav" aria-label="Sections">
         <a href="#bio" aria-current="location">Biography</a>
         <a href="#education">Education</a>
-        <a href="#timeline">Experiences</a>
+        <a href="#timeline">Experience</a>
         <a href="#publications">Publications</a>
         <a href="#awards">Honors &amp; Awards</a>
         <a href="#academicservices">Academic Services</a>
@@ -54,9 +54,9 @@
           <h1>Tianyi <em>Zheng</em></h1>
           <p class="role">Postdoctoral Researcher</p>
           <div class="affiliation">
-            <a href="https://rv.kaist.ac.kr/" target="_blank" rel="noopener">Robotics and Vision Lab (RVLab)</a>
+            <a href="https://rv.kaist.ac.kr/" target="_blank" rel="noopener">Robotics and Vision Lab</a>
             <span class="affiliation-at" aria-hidden="true">@</span>
-            <a href="https://www.kaist.ac.kr/en/" target="_blank" rel="noopener">Korea Advanced Institute of Science and Technology (KAIST)</a>
+            <a href="https://www.kaist.ac.kr/en/" target="_blank" rel="noopener">Korea Advanced Institute of Science and Technology</a>
             <div class="affiliation-logos">
               <a href="https://rv.kaist.ac.kr/" target="_blank" rel="noopener"><img src="logo/rvlab-primary.png" alt="RVLab" width="2400" height="852"></a>
               <a href="https://www.kaist.ac.kr/en/" target="_blank" rel="noopener"><img src="logo/kaist_logo_trans.png" alt="KAIST" width="396" height="110"></a>
@@ -65,10 +65,13 @@
         </div>
         <div class="degrees">
           <p class="degree">
-            Ph.D. @ <a href="https://www.sjtu.edu.cn/" target="_blank" rel="noopener">Shanghai Jiao Tong University</a>
+            <span>Postdoc</span> <span class="degree-school"><a href="https://rv.kaist.ac.kr/" target="_blank" rel="noopener">RVLab</a> @ <a href="https://www.kaist.ac.kr/en/" target="_blank" rel="noopener">KAIST</a></span>
           </p>
           <p class="degree">
-            B.Eng. @ <a href="https://www.xidian.edu.cn/" target="_blank" rel="noopener">Xidian University</a>
+            <span>Ph.D.</span> <span class="degree-school"><a href="https://www.sjtu.edu.cn/" target="_blank" rel="noopener">Shanghai Jiao Tong University</a></span>
+          </p>
+          <p class="degree">
+            <span>B.Eng.</span> <span class="degree-school"><a href="https://www.xidian.edu.cn/" target="_blank" rel="noopener">Xidian University</a></span>
           </p>
         </div>
         <div class="contact">
@@ -225,13 +228,21 @@
         </section>
 
         <section id="timeline">
-          <h2>
-            <svg viewBox="0 0 24 24" aria-hidden="true" width=".74em" height=".74em" fill="none" stroke="var(--accent, currentColor)" stroke-width="1.65">
-              <rect x="2" y="6.5" width="20" height="14.5" rx="2"/>
-              <path d="M8 6.5V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.5M2 11q10 5 20 0M12 12v3"/>
-            </svg>
-            Research Experiences
-          </h2>
+          <div class="section-heading">
+            <h2>
+              <svg viewBox="0 0 24 24" aria-hidden="true" width=".74em" height=".74em" fill="none" stroke="var(--accent, currentColor)" stroke-width="1.65">
+                <rect x="2" y="6.5" width="20" height="14.5" rx="2"/>
+                <path d="M8 6.5V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.5M2 11q10 5 20 0M12 12v3"/>
+              </svg>
+              Experience
+            </h2>
+            <div class="pub-toggle-group exp-toggle" role="group" aria-label="Experience view" hidden>
+              <button type="button" data-exp="work" aria-pressed="true">Work</button>
+              <button type="button" data-exp="intern" aria-pressed="false">Internship</button>
+              <button type="button" data-exp="full" aria-pressed="false">All</button>
+            </div>
+          </div>
+          <h3 class="exp-group exp-work">Work</h3>
           <div class="record">
             <div class="org-logos">
               <a href="https://rv.kaist.ac.kr/" target="_blank" rel="noopener"><img src="logo/rvlab-primary.png" alt="RVLab" loading="lazy"></a>
@@ -239,7 +250,7 @@
             </div>
             <div class="record-info">
               <strong><a href="https://rv.kaist.ac.kr/" target="_blank" rel="noopener">Robotics and Vision Lab (RVLab)</a><span class="org-separator"> @ </span><a href="https://www.kaist.ac.kr/en/" target="_blank" rel="noopener">KAIST</a></strong>
-              <p>Work · Postdoctoral Researcher</p>
+              <p>Postdoctoral Researcher</p>
             </div>
             <span class="dates">Nov. 2026 - Present</span>
           </div>
@@ -247,7 +258,7 @@
             <div class="org-logos"><a href="https://github.com/vivoCameraResearch" target="_blank" rel="noopener"><img src="logo/blueimage.png" alt="BlueImage Lab" loading="lazy"></a><a href="https://github.com/vivoCameraResearch" target="_blank" rel="noopener"><img src="logo/vivo.png" alt="vivo" loading="lazy"></a></div>
             <div class="record-info">
               <strong><a href="https://github.com/vivoCameraResearch" target="_blank" rel="noopener">BlueImage Lab</a><span class="org-separator"> @ </span><a href="https://github.com/vivoCameraResearch" target="_blank" rel="noopener">vivo</a></strong>
-              <p>Work · Researcher</p>
+              <p>Researcher</p>
             </div>
             <span class="dates">Jul. 2025 - Oct. 2026</span>
             <ul>
@@ -255,6 +266,7 @@
               <li>Explored multimodal large language models (MLLMs), with emphasis on visual understanding and generation alignment.</li>
             </ul>
           </div>
+          <h3 class="exp-group exp-intern">Internship</h3>
           <div class="record">
             <div class="org-logos"><a href="https://e.qq.com/ads" target="_blank" rel="noopener"><img src="logo/ams.png" alt="AMS" loading="lazy"></a><a href="https://www.tencent.com/" target="_blank" rel="noopener"><img src="logo/tencent.png" alt="Tencent" loading="lazy"></a></div>
             <div class="record-info">
@@ -314,7 +326,7 @@
             </h2>
             <div class="pub-toggle-group" role="group" aria-label="Publication view" hidden>
               <button id="pub-toggle-selected" type="button" data-view="selected" aria-pressed="true">Selected</button>
-              <button id="pub-toggle-full" type="button" data-view="full" aria-pressed="false">Full</button>
+              <button id="pub-toggle-full" type="button" data-view="full" aria-pressed="false">All</button>
             </div>
           </div>
           <p class="legend">C: Conference &nbsp;|&nbsp; J: Journal &nbsp;|&nbsp; P: Preprint &nbsp;|&nbsp; *:&nbsp;Equal&nbsp;Contribution</p>

@@ -168,7 +168,27 @@
     button.addEventListener('click', () => showPapers(button.dataset.view));
   }
   showPapers('selected');
-  find('.pub-toggle-group').hidden = false;
+  find('#publications .pub-toggle-group').hidden = false;
+
+  // Experience: Work / Internship / All, like the Publications switch. Each record
+  // belongs to the group heading (Work or Internship) above it.
+  const expButtons = all('[data-exp]');
+  const expItems = [];
+  let expGroup = '';
+  for (const node of find('#timeline').children) {
+    if (node.matches('.exp-work')) expGroup = 'work';
+    else if (node.matches('.exp-intern')) expGroup = 'intern';
+    if (expGroup && (node.matches('.exp-group') || node.matches('.record'))) expItems.push({ node, group: expGroup });
+  }
+  function showExperience(view) {
+    for (const button of expButtons) button.setAttribute('aria-pressed', button.dataset.exp === view);
+    for (const { node, group } of expItems) node.hidden = view !== 'full' && group !== view;
+  }
+  for (const button of expButtons) {
+    button.addEventListener('click', () => showExperience(button.dataset.exp));
+  }
+  showExperience('work');
+  find('.exp-toggle').hidden = false;
 
   // Map: Leaflet loads the first time the map opens, so it costs nothing until then.
   const leaflet = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
