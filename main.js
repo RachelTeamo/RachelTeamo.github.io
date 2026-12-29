@@ -3,6 +3,108 @@
   const find = selector => home.querySelector(selector);
   const all = selector => Array.from(home.querySelectorAll(selector));
 
+  // Cite: each paper names its BibTeX entry with data-bib="<key>"; the entries
+  // live in data/publications.bib, which loads the first time someone opens one.
+  let bibFile;
+  const loadBib = () => bibFile ??= fetch('data/publications.bib')
+    .then(response => {
+      if (!response.ok) throw new Error(response.status);
+      return response.text();
+    })
+    .then(text => {
+      const entries = new Map();
+      for (const entry of text.split(/\n(?=@)/)) {
+        const key = entry.match(/^@\w+\{([^,\s]+),/)?.[1];
+        if (key) entries.set(key, entry.trim());
+      }
+      return entries;
+    });
+  // Show an entry with each field on as few lines as the box allows:
+  // dblp puts every author on a line of its own.
+  function tidyBib(entry, columns) {
+    const lines = [];
+    for (const line of entry.replace(/\n {17,}/g, ' ').split('\n')) {
+      const field = line.match(/^(\s+[\w-]+\s*=\s*)(.*)$/);
+      if (!field || line.length <= columns) {
+        lines.push(line);
+        continue;
+      }
+      const indent = ' '.repeat(field[1].length + 1);
+      // Break author lists only between names, other fields between words.
+      const words = /^\s+(author|editor)\b/.test(line)
+        ? field[2].split(' and ').map((name, i, names) => i < names.length - 1 ? name + ' and' : name)
+        : field[2].split(' ');
+      let current = field[1];
+      let start = true;
+      for (const word of words) {
+        if (!start && current.length + 1 + word.length > columns) {
+          lines.push(current);
+          current = indent + word;
+        } else {
+          current += (start ? '' : ' ') + word;
+        }
+        start = false;
+      }
+      lines.push(current);
+    }
+    return lines.join('\n');
+  }
+  function columnsOf(pre) {
+    const probe = document.createElement('span');
+    probe.textContent = '0'.repeat(20);
+    probe.style.visibility = 'hidden';
+    pre.append(probe);
+    const width = probe.getBoundingClientRect().width / 20;
+    probe.remove();
+    const inner = pre.clientWidth - parseFloat(getComputedStyle(pre).paddingLeft) * 2;
+    return Math.max(40, Math.floor(inner / width) - 3);  // room for a scrollbar
+  }
+
+  function addCite(node, after) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'disclosure pub-cite';
+    button.textContent = 'Cite';
+    button.setAttribute('aria-expanded', 'false');
+    after.after(button);
+    let panel;
+    button.addEventListener('click', async () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', open);
+      if (panel) {
+        panel.hidden = !open;
+        return;
+      }
+      panel = document.createElement('div');
+      panel.className = 'pub-bib';
+      const pre = document.createElement('pre');
+      pre.textContent = 'Loading…';
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'pub-bib-copy';
+      copy.textContent = 'Copy';
+      panel.append(pre, copy);
+      node.append(panel);  // spans the text and the figure
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(pre.textContent);
+          copy.textContent = 'Copied';
+        } catch {
+          getSelection().selectAllChildren(pre);
+          copy.textContent = 'Press ⌘C';
+        }
+        setTimeout(() => { copy.textContent = 'Copy'; }, 1600);
+      });
+      try {
+        const entry = (await loadBib()).get(node.dataset.bib);
+        pre.textContent = entry ? tidyBib(entry, columnsOf(pre)) : 'BibTeX not found.';
+      } catch {
+        bibFile = undefined;
+        pre.textContent = 'Could not load the BibTeX. Please try again later.';
+      }
+    });
+  }
+
   // Keep the paper markup editable. Only the displayed numbers depend on the view.
   const groups = [];
   for (const node of find('.pub-list').children) {
@@ -42,6 +144,7 @@
     summary.textContent = 'Venue';
     place.before(venueDetails);
     venueDetails.append(summary, place);
+    if (node.dataset.bib) addCite(node, venueDetails);
     groups.at(-1).papers.push({ node, number, prefix: prefix?.[1] });
   }
 
