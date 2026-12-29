@@ -260,14 +260,33 @@ address { font-style: normal; color: var(--muted); max-width: 17.5em; margin-inl
 .map summary { text-align: center; font: 450 12.5px/1.5 var(--sans); color: var(--muted); }
 .map summary:hover { color: var(--accent); }
 .map[open] summary { margin-bottom: 7px; }
+/* On wider screens the map floats over the column, so opening it never
+   makes the profile taller (and never adds a scrollbar there). */
+@media (min-width: 721px) {
+  .map { position: relative; }
+  .map[open] summary { margin-bottom: 0; }
+  .map-pop {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: -10px; right: -10px;
+    z-index: 5;
+    padding: 8px 8px 4px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow: 0 16px 32px -14px #31281966;
+  }
+  :root[data-theme="dark"] .map-pop { box-shadow: 0 16px 32px -14px #000c; }
+  .map-up .map-pop { top: auto; bottom: calc(100% + 6px); }
+}
 .map iframe {
   display: block;
   width: 100%;
-  height: 128px;
+  height: 150px;
   border: 0;
   border-radius: 8px;
   outline: 1px solid var(--rule);
-  filter: saturate(.7) sepia(.1);
+  filter: saturate(.8) sepia(.08);
 }
 .map a { display: inline-block; margin-top: 4px; font: 450 11.5px/1.4 var(--sans); color: var(--muted); }
 .map a:hover { color: var(--accent); }
@@ -678,7 +697,7 @@ footer {
   .profile h1 { margin-inline: 0; }
   .profile h1::after { margin-inline: -3% 0; }
   .map { max-width: none; }
-  .map iframe { height: 150px; }
+  .map iframe { height: 170px; }
   .degrees { margin: 0; }
   .contact { padding-top: 11px; }
   .social-links { gap: 9px 24px; margin-top: 11px; }

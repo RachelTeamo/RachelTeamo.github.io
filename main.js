@@ -170,6 +170,22 @@
   showPapers('selected');
   find('.pub-toggle-group').hidden = false;
 
+  // Map: "Show map" / "Hide map", and close it on a click elsewhere or Esc.
+  const map = find('.map');
+  if (map) {
+    const label = map.querySelector('summary');
+    map.addEventListener('toggle', () => {
+      label.textContent = map.open ? 'Hide map' : 'Show map';
+      // Open upwards when there is not enough room below.
+      map.classList.remove('map-up');
+      if (map.open && map.querySelector('.map-pop').getBoundingClientRect().bottom > innerHeight - 8) {
+        map.classList.add('map-up');
+      }
+    });
+    document.addEventListener('click', event => { if (map.open && !map.contains(event.target)) map.open = false; });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && map.open) map.open = false; });
+  }
+
   // Mark news from this month and last month with a "New" badge. It goes away on its own.
   const today = new Date();
   const thisMonth = today.getFullYear() * 12 + today.getMonth();
