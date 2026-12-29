@@ -170,12 +170,60 @@
   showPapers('selected');
   find('.pub-toggle-group').hidden = false;
 
-  // Map: "Show map" / "Hide map", and close it on a click elsewhere or Esc.
+  // Map: Leaflet loads the first time the map opens, so it costs nothing until then.
+  const leaflet = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
+  const n5 = [36.37397, 127.36392];
+  let leafletReady, drawn;
+  function loadLeaflet() {
+    const add = (tag, attrs) => new Promise((resolve, reject) => {
+      const el = Object.assign(document.createElement(tag), attrs, { crossOrigin: 'anonymous' });
+      el.onload = resolve;
+      el.onerror = reject;
+      document.head.append(el);
+    });
+    return leafletReady ??= Promise.all([
+      add('link', { rel: 'stylesheet', href: leaflet + 'leaflet.min.css',
+        integrity: 'sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb' }),
+      add('script', { src: leaflet + 'leaflet.min.js',
+        integrity: 'sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO' }),
+    ]);
+  }
+  async function drawMap(canvas) {
+    if (drawn) {
+      drawn.invalidateSize();
+      return;
+    }
+    try {
+      await loadLeaflet();
+    } catch {
+      leafletReady = undefined;
+      canvas.innerHTML = '<p class="map-note">The map could not load.</p>';
+      return;
+    }
+    canvas.replaceChildren();
+    drawn = L.map(canvas, { center: n5, zoom: 16, scrollWheelZoom: true });
+    drawn.attributionControl.setPrefix(false);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+    }).addTo(drawn);
+    const pin = L.divIcon({
+      className: 'map-pin',
+      html: '<svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true"><path d="M13 33s11-11.6 11-20A11 11 0 0 0 2 13c0 8.4 11 20 11 20Z" fill="currentColor" stroke="#fff" stroke-width="2"/><circle cx="13" cy="13" r="4.2" fill="#fff"/></svg>',
+      iconSize: [26, 34],
+      iconAnchor: [13, 33],
+    });
+    L.marker(n5, { icon: pin, title: 'KAIST N5' }).addTo(drawn)
+      .bindTooltip('KAIST N5', { permanent: true, direction: 'right', offset: [12, -18], className: 'map-label' });
+  }
+
+  // "Show map" / "Hide map", and close it on a click elsewhere or Esc.
   const map = find('.map');
   if (map) {
     const label = map.querySelector('summary');
     map.addEventListener('toggle', () => {
       label.textContent = map.open ? 'Hide map' : 'Show map';
+      if (map.open) drawMap(map.querySelector('.map-canvas'));
       // Open upwards when there is not enough room below.
       map.classList.remove('map-up');
       if (map.open && map.querySelector('.map-pop').getBoundingClientRect().bottom > innerHeight - 8) {
